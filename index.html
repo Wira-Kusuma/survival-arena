@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Human Shooter - Arena Survival</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #0d1b2a;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Menu Styles */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(13, 27, 42, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            gap: 20px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        h1 {
+            font-size: 3rem;
+            color: #00ff87;
+            text-shadow: 0 0 20px rgba(0, 255, 135, 0.6);
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+        .subtitle {
+            font-size: 1rem;
+            color: #00f0ff;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+        }
+        .menu-box {
+            background: #111e2f;
+            border: 2px solid #1b263b;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            width: 360px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: #00f0ff;
+            font-weight: bold;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #1b263b;
+            background: #0d1b2a;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+        }
+        .btn {
+            background: #00ff87;
+            color: #030712;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 255, 135, 0.4);
+            transition: 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            background: #00f0ff;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.7);
+        }
+        .btn-secondary {
+            background: transparent;
+            color: #ffffff;
+            border: 2px solid #1b263b;
+        }
+        .btn-secondary:hover {
+            background: #1b263b;
+            border-color: #00ff87;
+            color: #00ff87;
+        }
+
+        /* HUD & Game Canvas */
+        .hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            font-size: 1rem;
+            text-shadow: 0 0 10px #00ff87;
+            background: rgba(13, 27, 42, 0.85);
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 1px solid #1b263b;
+            display: flex;
+            gap: 20px;
+        }
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            background: rgba(13, 27, 42, 0.85);
+            border: 1px solid #1b263b;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 0.8rem;
+            z-index: 10;
+        }
+        canvas {
+            background-color: #111e2f;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            border: 2px solid #1b263b;
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MAIN MENU -->
+    <div id="main-menu" class="screen">
+        <h1>SURVIVE ARENA</h1>
+        <div class="subtitle">High Score: <span id="menu-highscore" style="color: #00ff87;">0</span></div>
+        <div class="menu-box">
+            <div class="input-group">
+                <label for="char-name">Hero Name:</label>
+                <input type="text" id="char-name" placeholder="Enter hero name...">
+            </div>
+            <div class="input-group">
+                <label for="difficulty-main">Difficulty:</label>
+                <select id="difficulty-main">
+                    <option value="easy">Easy</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="hard">Hard (Enemies Shoot!)</option>
+                </select>
+            </div>
+            <button class="btn" id="start-btn">Start Game</button>
+            <button class="btn btn-secondary" id="about-btn">About</button>
+        </div>
+    </div>
+
+    <!-- ABOUT MENU -->
+    <div id="about-menu" class="screen hidden">
+        <h1>ABOUT GAME</h1>
+        <div class="menu-box" style="text-align: left; font-size: 0.95rem; line-height: 1.6;">
+            <p><b>Human Shooter Arena</b> is an action-packed top-down survival game.</p>
+            <p style="margin-top: 10px;"><b>Controls:</b><br>• <b>W, A, S, D</b>: Move<br>• <b>Hold Left Click</b>: Auto-fire weapon<br>• <b>R</b>: Reload ammo</p>
+            <p style="margin-top: 10px; color: #ff4500;"><b>Hard Mode:</b> Enemies can shoot projectiles back at you!</p>
+            <button class="btn" id="back-btn" style="margin-top: 20px;">Back</button>
+        </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="game-over" class="screen hidden">
+        <h1 style="color: #ff4500; text-shadow: 0 0 20px #ff4500;">YOU DIED!</h1>
+        <p style="margin-bottom: 10px; font-size: 1.1rem;">Hero: <span id="final-name" style="color:#00ff87"></span></p>
+        <p style="margin-bottom: 10px; font-size: 1.1rem;">Final Score: <span id="final-score">0</span></p>
+        <p style="margin-bottom: 20px; font-size: 1.1rem; color: #00f0ff;">High Score: <span id="final-highscore">0</span></p>
+        <div style="width: 300px;">
+            <button class="btn" id="restart-btn">Play Again</button>
+            <button class="btn btn-secondary" id="menu-btn" style="margin-top: 10px;">Main Menu</button>
+        </div>
+    </div>
+
+    <!-- GAME HUD -->
+    <div class="hud hidden" id="game-hud">
+        <div>Hero: <span id="hud-name" style="color: #00ff87;"></span></div>
+        <div>Score: <span id="score">0</span></div>
+        <div>HP: <span id="hp">100</span></div>
+        <div>Ammo: <span id="ammo">30</span>/30</div>
+    </div>
+    
+    <div class="instructions hidden" id="game-instructions">
+        <b>W, A, S, D</b>: Move | <b>Hold Left Click</b>: Shoot | <b>R</b>: Reload
+    </div>
+
+    <canvas id="gameCanvas" width="850" height="520" class="hidden"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let player = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            radius: 16,
+            speed: 4,
+            hp: 100,
+            maxHp: 100,
+            angle: 0,
+            ammo: 30,
+            maxAmmo: 30,
+            isReloading: false,
+            name: "Hero"
+        };
+
+        let gameSettings = {
+            difficulty: "normal"
+        };
+
+        let keys = {};
+        let mouseX = 0;
+        let mouseY = 0;
+        let isMouseDown = false;
+        let bullets = [];
+        let enemyBullets = [];
+        let enemies = [];
+        let medkits = [];
+        let score = 0;
+        let highscore = 0;
+        let isGameRunning = false;
+        let shootTimer = 0;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedName = localStorage.getItem('shooter_char_name');
+            if (savedName) {
+                document.getElementById('char-name').value = savedName;
+                player.name = savedName;
+            }
+
+            const savedDiff = localStorage.getItem('shooter_difficulty');
+            if (savedDiff) {
+                gameSettings.difficulty = savedDiff;
+                document.getElementById('difficulty-main').value = savedDiff;
+            }
+
+            const savedHS = localStorage.getItem('shooter_highscore');
+            if (savedHS) {
+                highscore = parseInt(savedHS);
+            }
+            document.getElementById('menu-highscore').textContent = highscore;
+
+            // Event Listeners for Buttons
+            document.getElementById('start-btn').addEventListener('click', startGame);
+            document.getElementById('about-btn').addEventListener('click', () => showScreen('about-menu'));
+            document.getElementById('back-btn').addEventListener('click', () => showScreen('main-menu'));
+            document.getElementById('restart-btn').addEventListener('click', restartGame);
+            document.getElementById('menu-btn').addEventListener('click', () => showScreen('main-menu'));
+        });
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+            
+            if(screenId === 'main-menu') {
+                isGameRunning = false;
+                document.getElementById('game-hud').classList.add('hidden');
+                document.getElementById('game-instructions').classList.add('hidden');
+                canvas.classList.add('hidden');
+                document.getElementById('menu-highscore').textContent = highscore;
+            }
+        }
+
+        function startGame() {
+            const nameInput = document.getElementById('char-name').value.trim();
+            if (nameInput) {
+                player.name = nameInput;
+                localStorage.setItem('shooter_char_name', nameInput);
+            } else {
+                player.name = "Unknown Hero";
+            }
+
+            const diff = document.getElementById('difficulty-main').value;
+            gameSettings.difficulty = diff;
+            localStorage.setItem('shooter_difficulty', diff);
+
+            document.getElementById('hud-name').textContent = player.name;
+
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            document.getElementById('game-hud').classList.remove('hidden');
+            document.getElementById('game-instructions').classList.remove('hidden');
+            canvas.classList.remove('hidden');
+
+            resetGameVars();
+            isGameRunning = true;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            if (e.key.toLowerCase() === 'r' && !player.isReloading && isGameRunning) {
+                reloadAmmo();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.button === 0) isMouseDown = true;
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (e.button === 0) isMouseDown = false;
+        });
+
+        function reloadAmmo() {
+            player.isReloading = true;
+            setTimeout(() => {
+                if (isGameRunning) {
+                    player.ammo = player.maxAmmo;
+                    player.isReloading = false;
+                }
+            }, 1000);
+        }
+
+        function spawnEnemy() {
+            if (!isGameRunning) return;
+            let edge = Math.floor(Math.random() * 4);
+            let ex, ey;
+            if (edge === 0) { ex = Math.random() * canvas.width; ey = -25; }
+            else if (edge === 1) { ex = canvas.width + 25; ey = Math.random() * canvas.height; }
+            else if (edge === 2) { ex = Math.random() * canvas.width; ey = canvas.height + 25; }
+            else { ex = -25; ey = Math.random() * canvas.height; }
+
+            let speedMultiplier = gameSettings.difficulty === 'hard' ? 1.4 : (gameSettings.difficulty === 'easy' ? 0.75 : 1.0);
+            let isBoss = Math.random() < 0.15;
+
+            enemies.push({
+                x: ex,
+                y: ey,
+                radius: isBoss ? 24 : 14,
+                speed: (isBoss ? 1.2 : 1.9) * speedMultiplier,
+                hp: isBoss ? 5 : 2,
+                maxHp: isBoss ? 5 : 2,
+                isBoss: isBoss,
+                shootCooldown: Math.random() * 60 + 40
+            });
+        }
+
+        function spawnMedkit() {
+            if (!isGameRunning) return;
+            medkits.push({
+                x: Math.random() * (canvas.width - 60) + 30,
+                y: Math.random() * (canvas.height - 60) + 30,
+                radius: 10
+            });
+        }
+
+        setInterval(spawnEnemy, 1000);
+        setInterval(spawnMedkit, 15000);
+
+        function resetGameVars() {
+            player.x = canvas.width / 2;
+            player.y = canvas.height / 2;
+            player.hp = 100;
+            player.ammo = 30;
+            player.isReloading = false;
+            score = 0;
+            bullets = [];
+            enemyBullets = [];
+            enemies = [];
+            medkits = [];
+        }
+
+        function update() {
+            if (!isGameRunning) return;
+
+            if (keys['w'] && player.y > player.radius) player.y -= player.speed;
+            if (keys['s'] && player.y < canvas.height - player.radius) player.y += player.speed;
+            if (keys['a'] && player.x > player.radius) player.x -= player.speed;
+            if (keys['d'] && player.x < canvas.width - player.radius) player.x += player.speed;
+
+            player.angle = Math.atan2(mouseY - player.y, mouseX - player.x);
+
+            if (isMouseDown && !player.isReloading) {
+                shootTimer++;
+                if (shootTimer % 8 === 0) {
+                    if (player.ammo > 0) {
+                        player.ammo--;
+                        const angle = Math.atan2(mouseY - player.y, mouseX - player.x);
+                        bullets.push({
+                            x: player.x,
+                            y: player.y,
+                            vx: Math.cos(angle) * 10,
+                            vy: Math.sin(angle) * 10,
+                            radius: 4
+                        });
+                    } else {
+                        reloadAmmo();
+                    }
+                }
+            } else {
+                shootTimer = 0;
+            }
+
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                let b = bullets[i];
+                b.x += b.vx;
+                b.y += b.vy;
+
+                if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) {
+                    bullets.splice(i, 1);
+                    continue;
+                }
+
+                for (let j = enemies.length - 1; j >= 0; j--) {
+                    let en = enemies[j];
+                    let dist = Math.hypot(b.x - en.x, b.y - en.y);
+                    if (dist < b.radius + en.radius) {
+                        en.hp--;
+                        bullets.splice(i, 1);
+                        if (en.hp <= 0) {
+                            enemies.splice(j, 1);
+                            score += en.isBoss ? 300 : 100;
+                        }
+                        break;
+                    }
+                }
+            }
+
+            for (let i = enemyBullets.length - 1; i >= 0; i--) {
+                let eb = enemyBullets[i];
+                eb.x += eb.vx;
+                eb.y += eb.vy;
+
+                if (eb.x < 0 || eb.x > canvas.width || eb.y < 0 || eb.y > canvas.height) {
+                    enemyBullets.splice(i, 1);
+                    continue;
+                }
+
+                let distToPlayer = Math.hypot(player.x - eb.x, player.y - eb.y);
+                if (distToPlayer < player.radius + eb.radius) {
+                    player.hp -= 15;
+                    enemyBullets.splice(i, 1);
+                    checkGameOver();
+                }
+            }
+
+            for (let i = medkits.length - 1; i >= 0; i--) {
+                let m = medkits[i];
+                let dist = Math.hypot(player.x - m.x, player.y - m.y);
+                if (dist < player.radius + m.radius) {
+                    player.hp = Math.min(player.maxHp, player.hp + 30);
+                    medkits.splice(i, 1);
+                }
+            }
+
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                let en = enemies[i];
+                let angle = Math.atan2(player.y - en.y, player.x - en.x);
+                en.x += Math.cos(angle) * en.speed;
+                en.y += Math.sin(angle) * en.speed;
+
+                if (gameSettings.difficulty === 'hard') {
+                    en.shootCooldown--;
+                    if (en.shootCooldown <= 0) {
+                        en.shootCooldown = Math.random() * 80 + 50;
+                        enemyBullets.push({
+                            x: en.x,
+                            y: en.y,
+                            vx: Math.cos(angle) * 5,
+                            vy: Math.sin(angle) * 5,
+                            radius: 4
+                        });
+                    }
+                }
+
+                let dist = Math.hypot(player.x - en.x, player.y - en.y);
+                if (dist < player.radius + en.radius) {
+                    let damageMultiplier = gameSettings.difficulty === 'hard' ? 1.4 : (gameSettings.difficulty === 'easy' ? 0.6 : 1.0);
+                    player.hp -= (en.isBoss ? 1.5 : 0.6) * damageMultiplier;
+                    checkGameOver();
+                }
+            }
+
+            document.getElementById('score').textContent = score;
+            document.getElementById('hp').textContent = Math.ceil(player.hp);
+            document.getElementById('ammo').textContent = player.isReloading ? "RELOADING..." : player.ammo;
+        }
+
+        function checkGameOver() {
+            if (player.hp <= 0) {
+                player.hp = 0;
+                isGameRunning = false;
+
+                if (score > highscore) {
+                    highscore = score;
+                    localStorage.setItem('shooter_highscore', highscore);
+                }
+
+                document.getElementById('final-name').textContent = player.name;
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('final-highscore').textContent = highscore;
+
+                document.getElementById('game-hud').classList.add('hidden');
+                document.getElementById('game-instructions').classList.add('hidden');
+                canvas.classList.add('hidden');
+                document.getElementById('game-over').classList.remove('hidden');
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!isGameRunning) return;
+
+            medkits.forEach(m => {
+                ctx.fillStyle = '#00ff87';
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0d1b2a';
+                ctx.fillRect(m.x - 2, m.y - 6, 4, 12);
+                ctx.fillRect(m.x - 6, m.y - 2, 12, 4);
+            });
+
+            ctx.save();
+            ctx.translate(player.x, player.y);
+            ctx.rotate(player.angle);
+            ctx.fillStyle = '#00ff87';
+            ctx.beginPath();
+            ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, -3, 20, 6);
+            ctx.restore();
+
+            ctx.fillStyle = '#00f0ff';
+            bullets.forEach(b => {
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.fillStyle = '#ff4500';
+            enemyBullets.forEach(eb => {
+                ctx.beginPath();
+                ctx.arc(eb.x, eb.y, eb.radius, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            enemies.forEach(en => {
+                ctx.fillStyle = en.isBoss ? '#9d4edd' : '#ff4500';
+                ctx.beginPath();
+                ctx.arc(en.x, en.y, en.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(en.x - 12, en.y - en.radius - 8, 24 * (en.hp / en.maxHp), 3);
+            });
+        }
+
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        function restartGame() {
+            document.getElementById('game-over').classList.add('hidden');
+            document.getElementById('game-hud').classList.remove('hidden');
+            document.getElementById('game-instructions').classList.remove('hidden');
+            canvas.classList.remove('hidden');
+            resetGameVars();
+            isGameRunning = true;
+        }
+
+        loop();
+    </script>
+</body>
+</html>
