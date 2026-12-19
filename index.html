@@ -4,357 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Survival Arena - Tactical FPS</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            background-color: #070d19;
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow: hidden;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: radial-gradient(circle at center, #0f1c2e 0%, #070d19 100%);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 40px 60px;
-            z-index: 30;
-        }
-        .hidden {
-            display: none !important;
-        }
-
-        /* --- MAIN MENU STYLES --- */
-        .menu-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            width: 100%;
-        }
-        .game-title-group h1 {
-            font-size: 3.5rem;
-            color: #00ff87;
-            text-shadow: 0 0 25px rgba(0, 255, 135, 0.5);
-            letter-spacing: 3px;
-            line-height: 1;
-        }
-        .game-title-group p {
-            color: #00f0ff;
-            font-size: 1.1rem;
-            letter-spacing: 5px;
-            margin-top: 5px;
-            text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
-        }
-
-        .player-profile-card {
-            background: rgba(17, 30, 47, 0.85);
-            border: 1px solid #1b263b;
-            padding: 15px 25px;
-            border-radius: 12px;
-            display: flex;
-            gap: 20px;
-            align-items: center;
-            box-shadow: 0 0 20px rgba(0,0,0,0.6);
-        }
-        .profile-avatar {
-            width: 50px;
-            height: 50px;
-            background: #00ff87;
-            color: #070d19;
-            font-weight: bold;
-            font-size: 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            box-shadow: 0 0 15px rgba(0,255,135,0.4);
-        }
-        .profile-info h3 {
-            color: #00ff87;
-            font-size: 1.2rem;
-        }
-        .profile-info p {
-            font-size: 0.85rem;
-            color: #94a3b8;
-            margin-top: 2px;
-        }
-
-        .menu-body-grid {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-            flex: 1;
-            padding: 20px 0;
-        }
-
-        .menu-center {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            width: 340px;
-        }
-        .menu-btn-fps {
-            background: linear-gradient(135deg, #1b263b 0%, #111e2f 100%);
-            color: #ffffff;
-            border: 2px solid #283854;
-            padding: 15px 25px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            letter-spacing: 1px;
-            border-radius: 8px;
-            cursor: pointer;
-            text-align: left;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
-            transition: all 0.2s ease;
-        }
-        .menu-btn-fps:hover {
-            border-color: #00ff87;
-            color: #00ff87;
-            transform: translateX(10px);
-            box-shadow: 0 0 20px rgba(0,255,135,0.3);
-        }
-        .menu-btn-fps.primary {
-            background: linear-gradient(135deg, #00ff87 0%, #00b4d8 100%);
-            color: #070d19;
-            border: none;
-            justify-content: center;
-            text-align: center;
-        }
-        .menu-btn-fps.primary:hover {
-            color: #070d19;
-            background: linear-gradient(135deg, #00f0ff 0%, #00ff87 100%);
-            box-shadow: 0 0 25px rgba(0,255,135,0.6);
-            transform: scale(1.03);
-        }
-
-        /* Kotak Globe 3D */
-        .character-preview-container {
-            background: rgba(11, 19, 32, 0.7);
-            border: 2px solid #1b263b;
-            border-radius: 15px;
-            padding: 15px;
-            text-align: center;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
-            cursor: grab;
-        }
-        .character-preview-container:active {
-            cursor: grabbing;
-        }
-        .character-preview-container p {
-            font-size: 0.8rem;
-            color: #00f0ff;
-            margin-top: 8px;
-            letter-spacing: 1px;
-        }
-
-        .menu-bottom {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-            font-size: 0.9rem;
-            color: #64748b;
-        }
-
-        /* --- MODALS & STORE STYLES --- */
-        .modal-screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(7, 13, 25, 0.92);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 40;
-            gap: 20px;
-        }
-        .modal-box {
-            background: #111e2f;
-            border: 2px solid #1b263b;
-            padding: 30px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 0 40px rgba(0,0,0,0.7);
-            width: 580px;
-        }
-        .store-container {
-            max-height: 380px;
-            overflow-y: auto;
-            padding-right: 5px;
-            text-align: left;
-        }
-        .store-container::-webkit-scrollbar { width: 6px; }
-        .store-container::-webkit-scrollbar-thumb { background: #1b263b; border-radius: 3px; }
-        
-        .store-item {
-            background: #162438;
-            padding: 12px 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border: 1px solid #23354f;
-        }
-        .store-item-desc span {
-            display: block;
-            font-size: 0.8rem;
-            color: #94a3b8;
-            margin-top: 2px;
-        }
-        .store-btn {
-            background: #00ff87;
-            color: #070d19;
-            border: none;
-            padding: 8px 14px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            border-radius: 6px;
-            cursor: pointer;
-            width: 120px;
-            transition: all 0.1s ease;
-            box-shadow: 0 3px 10px rgba(0,255,135,0.3);
-        }
-        .store-btn:hover {
-            background: #00f0ff;
-            box-shadow: 0 0 15px rgba(0,240,255,0.5);
-        }
-        .store-btn:active {
-            transform: scale(0.95);
-        }
-        .store-btn:disabled {
-            background: #1e293b;
-            color: #64748b;
-            cursor: not-allowed;
-            box-shadow: none;
-        }
-
-        .input-group {
-            margin-bottom: 15px;
-            text-align: left;
-        }
-        .input-group label {
-            display: block;
-            font-size: 0.9rem;
-            margin-bottom: 5px;
-            color: #00f0ff;
-            font-weight: bold;
-        }
-        .input-group input, .input-group select {
-            width: 100%;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid #1b263b;
-            background: #070d19;
-            color: #fff;
-            font-size: 1rem;
-            outline: none;
-        }
-
-        /* --- HUD & GAMEPLAY STYLES --- */
-        .hud {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            right: 20px;
-            z-index: 10;
-            font-size: 0.95rem;
-            text-shadow: 0 0 10px #00ff87;
-            background: rgba(13, 27, 42, 0.85);
-            padding: 12px 20px;
-            border-radius: 10px;
-            border: 1px solid #1b263b;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .hud-left {
-            display: flex;
-            gap: 15px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-        .hud-right-btns {
-            display: flex;
-            gap: 10px;
-        }
-        .store-btn-hud {
-            background: #ffea00;
-            color: #030712;
-            border: none;
-            padding: 6px 15px;
-            font-size: 0.9rem;
-            font-weight: bold;
-            border-radius: 15px;
-            cursor: pointer;
-            box-shadow: 0 0 10px rgba(255, 234, 0, 0.5);
-            transition: 0.3s;
-        }
-        .store-btn-hud:hover {
-            background: #00ff87;
-            box-shadow: 0 0 15px rgba(0, 255, 135, 0.7);
-        }
-        .menu-btn-hud {
-            background: #ff4500;
-            color: #ffffff;
-            border: none;
-            padding: 6px 15px;
-            font-size: 0.9rem;
-            font-weight: bold;
-            border-radius: 15px;
-            cursor: pointer;
-            box-shadow: 0 0 10px rgba(255, 69, 0, 0.5);
-            transition: 0.3s;
-        }
-        .menu-btn-hud:hover {
-            background: #ff6a33;
-        }
-
-        .instructions {
-            position: absolute;
-            bottom: 20px;
-            background: rgba(13, 27, 42, 0.85);
-            border: 1px solid #1b263b;
-            padding: 10px 20px;
-            border-radius: 10px;
-            text-align: center;
-            font-size: 0.8rem;
-            z-index: 10;
-        }
-        canvas {
-            background-color: #0b1320;
-            box-shadow: 0 0 40px rgba(0,0,0,0.9);
-            border: 2px solid #1b263b;
-            cursor: crosshair;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div class="toast-container" id="toast-container"></div>
 
-    <!-- ==================== MAIN MENU ==================== -->
-    <div id="main-menu" class="screen">
+    <!-- ==================== PRESS TO START ==================== -->
+    <div id="press-start-screen" class="screen">
+        <div class="boot-tag">TACTICAL COMBAT OPS // LOCAL SAVE READY</div>
+        <div class="boot-title">SURVIVAL ARENA</div>
+        <div class="pulse-prompt" id="press-start-btn">PRESS ANYWHERE TO START</div>
+    </div>
+
+    <!-- ==================== NEW OPERATOR ONBOARDING ==================== -->
+    <div id="onboarding-modal" class="modal-screen hidden">
+        <div class="modal-box modal-sm">
+            <h2 class="text-green mb-sm">NEW OPERATOR DETECTED</h2>
+            <p class="modal-subtitle">
+                Masukkan callsign kamu. Profil, senjata, statistik, achievement, dan leaderboard lokal akan disimpan di <b>localStorage</b>.
+            </p>
+            <div class="input-group">
+                <label for="onboarding-name">Operator Callsign</label>
+                <input id="onboarding-name" type="text" maxlength="18" placeholder="Contoh: Ghost_ID" />
+            </div>
+            <button class="store-btn w-full py-md" id="onboarding-submit-btn">SAVE &amp; ENTER LOBBY</button>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN MENU / LOBBY ==================== -->
+    <div id="main-menu" class="screen hidden">
         <div class="menu-top">
             <div class="game-title-group">
                 <h1>SURVIVAL ARENA</h1>
@@ -363,773 +41,191 @@
             <div class="player-profile-card">
                 <div class="profile-avatar" id="profile-initial">O</div>
                 <div class="profile-info">
-                    <h3 id="profile-name">Operator</h3>
-                    <p>High Score: <span id="menu-highscore" style="color:#00ff87;">0</span></p>
+                    <h3><span id="profile-name">Operator</span><span class="rank-badge" id="profile-rank">Rookie</span></h3>
+                    <p>High Score: <span id="menu-highscore" class="text-green">0</span> &bull; Loadout: <span id="lobby-weapon" class="text-cyan">Pistol</span></p>
                 </div>
-                <button class="store-btn" style="width: auto; padding: 6px 10px; margin-left: 10px;" onclick="promptChangeName()">Edit</button>
+                <button class="store-btn secondary btn-compact" id="top-profile-btn">PROFILE</button>
+                <button class="store-btn btn-compact" id="top-edit-name-btn">Edit</button>
             </div>
         </div>
 
         <div class="menu-body-grid">
             <div class="menu-center">
-                <button class="menu-btn-fps primary" id="start-btn">▶ DEPLOY MISSION</button>
-                <button class="menu-btn-fps" id="main-store-btn">🛒 ARMORY STORE <span>➔</span></button>
-                <button class="menu-btn-fps" id="settings-btn">⚙ MISSION SETTINGS <span>➔</span></button>
-                <button class="menu-btn-fps" id="about-btn">ℹ INTEL / MANUAL <span>➔</span></button>
+                <div class="diff-bar">
+                    <div class="diff-label">Select Difficulty</div>
+                    <div class="diff-pills">
+                        <button class="diff-pill" data-diff="easy">EASY</button>
+                        <button class="diff-pill active" data-diff="normal">NORMAL</button>
+                        <button class="diff-pill" data-diff="hard">HARD</button>
+                    </div>
+                </div>
+                <button class="menu-btn-fps primary" id="start-btn">&#9654; DEPLOY MISSION</button>
+                <button class="menu-btn-fps" id="menu-profile-btn">OPERATOR PROFILE &amp; LOADOUT <span>&#10132;</span></button>
+                <button class="menu-btn-fps" id="menu-leaderboard-btn">ARENA LEADERBOARD <span>&#10132;</span></button>
+                <button class="menu-btn-fps" id="main-store-btn">ARMORY STORE <span>&#10132;</span></button>
+                <button class="menu-btn-fps" id="settings-btn">MISSION SETTINGS <span>&#10132;</span></button>
+                <button class="menu-btn-fps" id="about-btn">INTEL / MANUAL <span>&#10132;</span></button>
             </div>
 
-            <!-- Globe 3D Interaktif Preview -->
+            <!-- Center 3D Tactical Globe Stage -->
             <div class="character-preview-container" id="char-preview-box">
-                <canvas id="charCanvas" width="220" height="240"></canvas>
-                <p>TACTICAL GLOBE 3D [DRAG TO ROTATE]</p>
+                <div class="stage-toolbar">
+                    <button class="stage-toggle active" id="mode-globe-btn">GLOBE 3D</button>
+                    <button class="stage-toggle" id="mode-radar-btn">RADAR SPHERE</button>
+                </div>
+                <canvas id="charCanvas" width="320" height="300"></canvas>
+                <p id="preview-caption">TACTICAL GLOBE 3D [DRAG TO ROTATE]</p>
+            </div>
+
+            <div class="lobby-side-panel">
+                <h4>Combat Record</h4>
+                <div class="mini-stat"><span>Matches</span><b id="side-matches">0</b></div>
+                <div class="mini-stat"><span>Total Kills</span><b id="side-kills">0</b></div>
+                <div class="mini-stat"><span>Boss Eliminated</span><b id="side-bosses">0</b></div>
+                <div class="mini-stat"><span>Achievements</span><b id="side-ach">0/0</b></div>
+                <div class="mini-stat"><span>Difficulty</span><b id="side-diff">NORMAL</b></div>
+                <div class="mini-stat"><span>Local Rank</span><b id="side-rank-pos">#1</b></div>
             </div>
         </div>
 
         <div class="menu-bottom">
-            <div>Engine: HTML5 Canvas + Web Audio API</div>
-            <div>Status: Demo Mode (Infinite Credits)</div>
+            <div>Engine: HTML5 Canvas + Web Audio API + LocalStorage</div>
+            <div>Status: Offline Tactical Build (Infinite Credits)</div>
+        </div>
+    </div>
+
+    <!-- ==================== PROFILE & ACHIEVEMENTS MODAL ==================== -->
+    <div id="profile-modal" class="modal-screen hidden">
+        <div class="modal-box">
+            <h2 class="text-cyan mb-md">OPERATOR PROFILE</h2>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="overview">STATS</button>
+                <button class="tab-btn" data-tab="weapons">ARSENAL</button>
+                <button class="tab-btn" data-tab="achievements">ACHIEVEMENTS</button>
+            </div>
+            <div class="scroll-list" id="profile-tab-content"></div>
+            <div class="modal-footer-row">
+                <button class="store-btn danger" id="reset-save-btn">RESET SAVE</button>
+                <button class="store-btn flex-1 py-md" id="close-profile-btn">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LEADERBOARD MODAL ==================== -->
+    <div id="leaderboard-modal" class="modal-screen hidden">
+        <div class="modal-box">
+            <h2 class="text-yellow mb-xs">ARENA LEADERBOARD (OFFLINE)</h2>
+            <p class="modal-subtitle">Peringkat lokal operator melawan bot rival di perangkat ini.</p>
+            <div class="scroll-list" id="leaderboard-list"></div>
+            <button class="store-btn w-full py-md mt-md" id="close-leaderboard-btn">CLOSE</button>
         </div>
     </div>
 
     <!-- ==================== SETTINGS MODAL ==================== -->
     <div id="settings-modal" class="modal-screen hidden">
-        <div class="modal-box">
-            <h2 style="color: #00ff87; margin-bottom: 20px;">MISSION SETTINGS</h2>
+        <div class="modal-box modal-sm">
+            <h2 class="text-green mb-lg">MISSION SETTINGS</h2>
             <div class="input-group">
                 <label for="difficulty-main">Threat Difficulty:</label>
                 <select id="difficulty-main">
                     <option value="easy">Easy (Standard Threat)</option>
-                    <option value="normal" selected>Normal (Tactical Combat)</option>
-                    <option value="hard">Hard (Enemies Return Fire!)</option>
+                    <option value="normal" selected>Normal (Tactical Combat + Enemy Fire)</option>
+                    <option value="hard">Hard (Aggressive Enemy Fire)</option>
                 </select>
             </div>
-            <button class="store-btn" style="width: 100%; padding: 12px; margin-top: 15px;" onclick="closeModal('settings-modal')">APPLY & CLOSE</button>
+            <button class="store-btn w-full py-md" id="close-settings-btn">APPLY &amp; CLOSE</button>
         </div>
     </div>
 
     <!-- ==================== STORE MODAL ==================== -->
     <div id="store-modal" class="modal-screen hidden">
-        <div class="modal-box" style="width: 580px;">
-            <h2 style="color: #ffea00; margin-bottom: 5px;">ARMORY & UPGRADES</h2>
-            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 15px;">Credits: <span style="color:#00ff87; font-weight:bold;">∞ INFINITE (DEMO MODE)</span></p>
-            
-            <div class="store-container">
-                <div class="store-item">
-                    <div class="store-item-desc"><b>SMG</b><span id="desc-smg">Status: Locked | Fire Rate: 5</span></div>
-                    <button class="store-btn" id="btn-store-smg" onclick="buyItem('smg')">UNLOCK</button>
+        <div class="modal-box">
+            <h2 class="text-yellow mb-xs">ARMORY &amp; UPGRADES</h2>
+            <p class="modal-subtitle">Credits: <span class="text-green bold">&#8734; INFINITE (DEMO MODE)</span></p>
+            <div class="scroll-list">
+                <div class="list-card">
+                    <div><b>SMG</b><span id="desc-smg">Status: Locked</span></div>
+                    <button class="store-btn" id="btn-store-smg" data-buy="smg">UNLOCK</button>
                 </div>
-                <div class="store-item">
-                    <div class="store-item-desc"><b>Shotgun</b><span id="desc-shotgun">Status: Locked | Spread: 0.35</span></div>
-                    <button class="store-btn" id="btn-store-shotgun" onclick="buyItem('shotgun')">UNLOCK</button>
+                <div class="list-card">
+                    <div><b>Shotgun</b><span id="desc-shotgun">Status: Locked</span></div>
+                    <button class="store-btn" id="btn-store-shotgun" data-buy="shotgun">UNLOCK</button>
                 </div>
-                <div class="store-item">
-                    <div class="store-item-desc"><b>Sniper Rifle</b><span id="desc-sniper">Status: Locked | Damage: 4</span></div>
-                    <button class="store-btn" id="btn-store-sniper" onclick="buyItem('sniper')">UNLOCK</button>
+                <div class="list-card">
+                    <div><b>Sniper Rifle</b><span id="desc-sniper">Status: Locked</span></div>
+                    <button class="store-btn" id="btn-store-sniper" data-buy="sniper">UNLOCK</button>
                 </div>
-                <div class="store-item">
-                    <div class="store-item-desc"><b>Weapon Fire Rate Boost</b><span id="desc-rate">Active Weapon Rate Level 1</span></div>
-                    <button class="store-btn" id="btn-store-rate" onclick="buyItem('rate')">UPGRADE</button>
+                <div class="list-card">
+                    <div><b>Weapon Fire Rate Boost</b><span id="desc-rate">Level 1</span></div>
+                    <button class="store-btn" id="btn-store-rate" data-buy="rate">UPGRADE</button>
                 </div>
-                <div class="store-item">
-                    <div class="store-item-desc"><b>Max HP Upgrade</b><span id="desc-hp">Current: 100 HP</span></div>
-                    <button class="store-btn" id="btn-store-hp" onclick="buyItem('hp')">UPGRADE</button>
+                <div class="list-card">
+                    <div><b>Max HP Upgrade</b><span id="desc-hp">100 HP</span></div>
+                    <button class="store-btn" id="btn-store-hp" data-buy="hp">UPGRADE</button>
                 </div>
-                <div class="store-item">
-                    <div class="store-item-desc"><b>Movement Speed</b><span id="desc-speed">Level 1 (+1 Speed)</span></div>
-                    <button class="store-btn" id="btn-store-speed" onclick="buyItem('speed')">UPGRADE</button>
+                <div class="list-card">
+                    <div><b>Movement Speed</b><span id="desc-speed">Level 1</span></div>
+                    <button class="store-btn" id="btn-store-speed" data-buy="speed">UPGRADE</button>
                 </div>
-                <div class="store-item">
-                    <div class="store-item-desc"><b>Ammo Capacity</b><span id="desc-ammo">Current Max: 15 Ammo</span></div>
-                    <button class="store-btn" id="btn-store-ammo" onclick="buyItem('ammo')">UPGRADE</button>
+                <div class="list-card">
+                    <div><b>Ammo Capacity</b><span id="desc-ammo">15 Ammo</span></div>
+                    <button class="store-btn" id="btn-store-ammo" data-buy="ammo">UPGRADE</button>
                 </div>
             </div>
-            <button class="store-btn" style="width: 100%; padding: 12px; margin-top: 15px; background: #00ff87;" onclick="closeStore()">CONFIRM & RETURN</button>
+            <button class="store-btn w-full py-md mt-md" id="close-store-btn">CONFIRM &amp; RETURN</button>
         </div>
     </div>
 
     <!-- ==================== ABOUT MODAL ==================== -->
     <div id="about-modal" class="modal-screen hidden">
-        <div class="modal-box" style="text-align: left; line-height: 1.6;">
-            <h2 style="color: #00f0ff; margin-bottom: 15px;">OPERATIONAL MANUAL</h2>
-            <p><b>Controls:</b><br>• <b>WASD</b>: Tactical Movement<br>• <b>Mouse Click</b>: Fire Weapon<br>• <b>R</b>: Tactical Reload<br>• <b>B / Store Button</b>: Armory Access<br>• <b>1-4</b>: Weapon Hotkeys</p>
-            <button class="store-btn" style="width: 100%; padding: 12px; margin-top: 20px;" onclick="closeModal('about-modal')">BACK</button>
+        <div class="modal-box modal-sm text-left">
+            <h2 class="text-cyan mb-md">OPERATIONAL MANUAL</h2>
+            <p class="manual-text">
+                <b>WASD</b>: Tactical Movement<br>
+                <b>Mouse Click</b>: Fire Weapon<br>
+                <b>R</b>: Reload<br>
+                <b>B</b>: Armory Store<br>
+                <b>1-4</b>: Switch Loadout Weapons
+            </p>
+            <button class="store-btn w-full py-md mt-lg" id="close-about-btn">BACK</button>
         </div>
     </div>
 
     <!-- ==================== GAME OVER SCREEN ==================== -->
     <div id="game-over-screen" class="modal-screen hidden">
-        <div class="modal-box">
-            <h1 style="color: #ff4500; font-size: 2.5rem; text-shadow: 0 0 20px #ff4500;">MISSION FAILED</h1>
-            <p style="margin: 15px 0; font-size: 1.1rem;">Operator: <span id="final-name" style="color:#00ff87"></span></p>
-            <p style="margin-bottom: 10px; font-size: 1.1rem;">Final Score: <span id="final-score">0</span></p>
-            <p style="margin-bottom: 25px; font-size: 1.1rem; color: #00f0ff;">High Score: <span id="final-highscore">0</span></p>
-            <button class="menu-btn-fps primary" style="width: 100%; justify-content: center;" onclick="restartGame()">RE-DEPLOY MISSION</button>
-            <button class="menu-btn-fps" style="width: 100%; justify-content: center; margin-top: 10px;" onclick="showScreen('main-menu')">MAIN MENU</button>
+        <div class="modal-box modal-sm">
+            <h1 class="gameover-title">MISSION FAILED</h1>
+            <p class="my-md">Operator: <span id="final-name" class="text-green"></span></p>
+            <p class="mb-xs">Final Score: <span id="final-score">0</span> &bull; Kills: <span id="final-kills">0</span></p>
+            <p class="mb-lg text-cyan">High Score: <span id="final-highscore">0</span></p>
+            <button class="menu-btn-fps primary w-full" id="restart-btn">RE-DEPLOY MISSION</button>
+            <button class="menu-btn-fps w-full justify-center mt-sm" id="gameover-menu-btn">MAIN MENU</button>
         </div>
     </div>
 
     <!-- ==================== GAME HUD ==================== -->
     <div class="hud hidden" id="game-hud">
         <div class="hud-left">
-            <div>Operator: <span id="hud-name" style="color: #00ff87;"></span></div>
+            <div>Operator: <span id="hud-name" class="text-green"></span></div>
             <div>Score: <span id="score">0</span></div>
+            <div>Kills: <span id="hud-kills">0</span></div>
             <div>HP: <span id="hp">100</span></div>
-            <div>Weapon: <span id="hud-weapon" style="color: #00f0ff;">Pistol</span></div>
+            <div>Weapon: <span id="hud-weapon" class="text-cyan">Pistol</span></div>
             <div>Ammo: <span id="ammo">15</span>/<span id="max-ammo">15</span></div>
         </div>
         <div class="hud-right-btns">
-            <button class="store-btn-hud" id="open-store-btn">🛒 STORE (B)</button>
-            <button class="menu-btn-hud" id="exit-menu-btn" onclick="showScreen('main-menu')">MENU</button>
+            <button class="store-btn-hud" id="open-store-btn">STORE (B)</button>
+            <button class="menu-btn-hud" id="hud-menu-btn">MENU</button>
         </div>
     </div>
-    
+
+    <div class="weapon-slots hidden" id="weapon-slots"></div>
     <div class="instructions hidden" id="game-instructions">
         <b>WASD</b>: Move | <b>Click</b>: Shoot | <b>R</b>: Reload | <b>B</b>: Store | <b>1-4</b>: Weapons
     </div>
 
     <canvas id="gameCanvas" width="850" height="520" class="hidden"></canvas>
 
-    <!-- ==================== GAME SCRIPT ==================== -->
-    <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-
-        // Render Globe 3D Interaktif di Menu Utama
-        const charCanvas = document.getElementById('charCanvas');
-        const charCtx = charCanvas.getContext('2d');
-        let globeRotationX = 0.5, globeRotationY = 0, isDraggingGlobe = false, lastMouseX = 0, lastMouseY = 0;
-
-        const charBox = document.getElementById('char-preview-box');
-        charBox.addEventListener('mousedown', (e) => { 
-            isDraggingGlobe = true; 
-            lastMouseX = e.clientX; 
-            lastMouseY = e.clientY; 
-        });
-        window.addEventListener('mousemove', (e) => {
-            if (!isDraggingGlobe) return;
-            globeRotationY += (e.clientX - lastMouseX) * 0.015;
-            globeRotationX -= (e.clientY - lastMouseY) * 0.015;
-            lastMouseX = e.clientX;
-            lastMouseY = e.clientY;
-        });
-        window.addEventListener('mouseup', () => isDraggingGlobe = false);
-
-        // Fungsi Proyeksi & Render Globe 3D Wireframe
-        function drawGlobe3D() {
-            charCtx.clearRect(0, 0, charCanvas.width, charCanvas.height);
-            charCtx.save();
-            charCtx.translate(charCanvas.width / 2, charCanvas.height / 2);
-
-            if (!isDraggingGlobe) {
-                globeRotationY += 0.01; // Rotasi otomatis jika tidak disentuh
-            }
-
-            const radius = 80;
-            const latLines = 8;
-            const lonLines = 12;
-
-            // Gambar Garis Lintang (Latitude)
-            for (let i = 1; i < latLines; i++) {
-                let lat = Math.PI * (-0.5 + i / latLines);
-                let ringRadius = radius * Math.cos(lat);
-                let ringY = radius * Math.sin(lat);
-
-                charCtx.beginPath();
-                let points = 30;
-                for (let j = 0; j <= points; j++) {
-                    let lon = (j / points) * Math.PI * 2 + globeRotationY;
-                    let x = ringRadius * Math.sin(lon);
-                    let z = ringRadius * Math.cos(lon);
-
-                    // Rotasi Sumbu X
-                    let y = ringY * Math.cos(globeRotationX) - z * Math.sin(globeRotationX);
-                    let finalZ = ringY * Math.sin(globeRotationX) + z * Math.cos(globeRotationX);
-
-                    if (finalZ > -radius) { // Cek kedalaman (z-index)
-                        let alpha = (finalZ + radius) / (radius * 2);
-                        charCtx.strokeStyle = `rgba(0, 255, 135, ${Math.max(0.1, alpha)})`;
-                        charCtx.lineWidth = 1;
-
-                        let px = x;
-                        let py = y;
-                        if (j === 0) charCtx.moveTo(px, py);
-                        else charCtx.lineTo(px, py);
-                    }
-                }
-                charCtx.stroke();
-            }
-
-            // Gambar Garis Bujur (Longitude)
-            for (let i = 0; i < lonLines; i++) {
-                let lonOffset = (i / lonLines) * Math.PI * 2 + globeRotationY;
-
-                charCtx.beginPath();
-                let points = 30;
-                for (let j = 0; j <= points; j++) {
-                    let lat = Math.PI * (-0.5 + j / points);
-                    let x = radius * Math.cos(lat) * Math.sin(lonOffset);
-                    let z = radius * Math.cos(lat) * Math.cos(lonOffset);
-                    let ringY = radius * Math.sin(lat);
-
-                    let y = ringY * Math.cos(globeRotationX) - z * Math.sin(globeRotationX);
-                    let finalZ = ringY * Math.sin(globeRotationX) + z * Math.cos(globeRotationX);
-
-                    if (finalZ > -radius) {
-                        let alpha = (finalZ + radius) / (radius * 2);
-                        charCtx.strokeStyle = `rgba(0, 240, 255, ${Math.max(0.1, alpha)})`;
-                        charCtx.lineWidth = 1;
-
-                        let px = x;
-                        let py = y;
-                        if (j === 0) charCtx.moveTo(px, py);
-                        else charCtx.lineTo(px, py);
-                    }
-                }
-                charCtx.stroke();
-            }
-
-            // Lingkaran luar bola globe
-            charCtx.strokeStyle = '#00ff87';
-            charCtx.lineWidth = 2;
-            charCtx.beginPath();
-            charCtx.arc(0, 0, radius, 0, Math.PI * 2);
-            charCtx.stroke();
-
-            charCtx.restore();
-            requestAnimationFrame(drawGlobe3D);
-        }
-        drawGlobe3D();
-
-        // Web Audio API Synthesizer
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playSound(type) {
-            if (!audioCtx) return;
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            let now = audioCtx.currentTime;
-
-            if (type.includes('shoot')) {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(320, now);
-                osc.frequency.exponentialRampToValueAtTime(50, now + 0.1);
-                gain.gain.setValueAtTime(0.2, now);
-                gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
-                osc.start(now); osc.stop(now + 0.1);
-            } else if (type === 'reload') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(600, now);
-                osc.frequency.setValueAtTime(800, now + 0.15);
-                gain.gain.setValueAtTime(0.1, now);
-                gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
-                osc.start(now); osc.stop(now + 0.3);
-            } else if (type === 'hit') {
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(120, now);
-                osc.frequency.linearRampToValueAtTime(40, now + 0.1);
-                gain.gain.setValueAtTime(0.3, now);
-                gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
-                osc.start(now); osc.stop(now + 0.1);
-            }
-        }
-
-        // Weapon & Player Data
-        let weaponsData = {
-            1: { name: "Pistol", damage: 1, fireRate: 15, ammo: 15, maxAmmo: 15, reloadTime: 1000, speed: 10, spread: 0, unlocked: true },
-            2: { name: "SMG", damage: 0.6, fireRate: 5, ammo: 35, maxAmmo: 35, reloadTime: 1200, speed: 12, spread: 0.1, unlocked: false },
-            3: { name: "Shotgun", damage: 1.2, fireRate: 35, ammo: 8, maxAmmo: 8, reloadTime: 1800, speed: 9, spread: 0.35, pellets: 5, unlocked: false },
-            4: { name: "Sniper", damage: 4, fireRate: 50, ammo: 5, maxAmmo: 5, reloadTime: 2200, speed: 18, spread: 0, pierce: true, unlocked: false }
-        };
-
-        let currentWeaponKey = 1;
-        let activeWeapon = { ...weaponsData[1] };
-
-        let player = {
-            x: canvas.width / 2, y: canvas.height / 2,
-            radius: 16, speed: 4, hp: 100, maxHp: 100,
-            angle: 0, speedLevel: 1, rateLevel: 1, isReloading: false, name: "Operator"
-        };
-
-        let bullets = [], enemyBullets = [], enemies = [], items = [], explosions = [];
-
-        function saveGameData() {
-            const saveData = {
-                name: player.name,
-                maxHp: player.maxHp,
-                speed: player.speed,
-                speedLevel: player.speedLevel,
-                rateLevel: player.rateLevel,
-                weapons: {
-                    2: weaponsData[2].unlocked,
-                    3: weaponsData[3].unlocked,
-                    4: weaponsData[4].unlocked
-                },
-                maxAmmo: activeWeapon.maxAmmo
-            };
-            localStorage.setItem('survival_arena_save', JSON.stringify(saveData));
-        }
-
-        function loadGameData() {
-            const saved = localStorage.getItem('survival_arena_save');
-            if (saved) {
-                try {
-                    const data = JSON.parse(saved);
-                    player.name = data.name || "Operator";
-                    player.maxHp = data.maxHp || 100;
-                    player.speed = data.speed || 4;
-                    player.speedLevel = data.speedLevel || 1;
-                    player.rateLevel = data.rateLevel || 1;
-                    if (data.weapons) {
-                        weaponsData[2].unlocked = data.weapons[2] || false;
-                        weaponsData[3].unlocked = data.weapons[3] || false;
-                        weaponsData[4].unlocked = data.weapons[4] || false;
-                    }
-                    if (data.maxAmmo) {
-                        Object.keys(weaponsData).forEach(k => {
-                            weaponsData[k].maxAmmo = data.maxAmmo;
-                            weaponsData[k].ammo = data.maxAmmo;
-                        });
-                        activeWeapon.maxAmmo = data.maxAmmo;
-                        activeWeapon.ammo = data.maxAmmo;
-                    }
-                } catch(e) { console.error(e); }
-            }
-        }
-
-        let gameSettings = { difficulty: "normal" };
-        let keys = {};
-        let mouseX = 0, mouseY = 0, isMouseDown = false;
-        let score = 0, highscore = 0;
-        let isGameRunning = false, isPausedFromGame = false, shootCooldownTimer = 0;
-
-        window.addEventListener('DOMContentLoaded', () => {
-            loadGameData();
-            const savedHS = localStorage.getItem('survival_arena_highscore');
-            if (savedHS) highscore = parseInt(savedHS);
-            document.getElementById('menu-highscore').textContent = highscore;
-
-            let savedName = localStorage.getItem('survival_arena_operator') || "Operator";
-            player.name = savedName;
-            updateProfileUI();
-
-            document.getElementById('start-btn').addEventListener('click', startGame);
-            document.getElementById('main-store-btn').addEventListener('click', () => openStore(false));
-            document.getElementById('settings-btn').addEventListener('click', () => document.getElementById('settings-modal').classList.remove('hidden'));
-            document.getElementById('about-btn').addEventListener('click', () => document.getElementById('about-modal').classList.remove('hidden'));
-            document.getElementById('open-store-btn').addEventListener('click', () => openStore(true));
-        });
-
-        function updateProfileUI() {
-            document.getElementById('profile-name').textContent = player.name;
-            document.getElementById('profile-initial').textContent = player.name.charAt(0).toUpperCase();
-            document.getElementById('menu-highscore').textContent = highscore;
-        }
-
-        function promptChangeName() {
-            let newName = prompt("Change Operator Name:", player.name);
-            if (newName && newName.trim() !== "") {
-                player.name = newName.trim();
-                localStorage.setItem('survival_arena_operator', player.name);
-                updateProfileUI();
-                saveGameData();
-            }
-        }
-
-        function showScreen(screenId) {
-            document.querySelectorAll('.screen, .modal-screen').forEach(s => s.classList.add('hidden'));
-            document.getElementById(screenId).classList.remove('hidden');
-            if(screenId === 'main-menu') {
-                isGameRunning = false;
-                document.getElementById('game-hud').classList.add('hidden');
-                document.getElementById('game-instructions').classList.add('hidden');
-                canvas.classList.add('hidden');
-                updateProfileUI();
-            }
-        }
-
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.add('hidden');
-        }
-
-        function startGame() {
-            gameSettings.difficulty = document.getElementById('difficulty-main').value;
-            document.querySelectorAll('.screen, .modal-screen').forEach(s => s.classList.add('hidden'));
-            document.getElementById('game-hud').classList.remove('hidden');
-            document.getElementById('game-instructions').classList.remove('hidden');
-            canvas.classList.remove('hidden');
-
-            document.getElementById('hud-name').textContent = player.name;
-            resetGameVars();
-            isGameRunning = true;
-        }
-
-        function openStore(inGame) {
-            isPausedFromGame = inGame;
-            if (inGame) isGameRunning = false;
-            updateStoreUI();
-            document.getElementById('store-modal').classList.remove('hidden');
-        }
-
-        function closeStore() {
-            document.getElementById('store-modal').classList.add('hidden');
-            if (isPausedFromGame) {
-                document.getElementById('game-hud').classList.remove('hidden');
-                document.getElementById('game-instructions').classList.remove('hidden');
-                canvas.classList.remove('hidden');
-                isGameRunning = true;
-            } else {
-                showScreen('main-menu');
-            }
-        }
-
-        function updateStoreUI() {
-            document.getElementById('btn-store-smg').textContent = weaponsData[2].unlocked ? "BOUGHT" : "UNLOCK";
-            document.getElementById('btn-store-smg').disabled = weaponsData[2].unlocked;
-            document.getElementById('desc-smg').textContent = `Status: ${weaponsData[2].unlocked ? 'Unlocked' : 'Locked'} | Fire Rate: ${weaponsData[2].fireRate}`;
-
-            document.getElementById('btn-store-shotgun').textContent = weaponsData[3].unlocked ? "BOUGHT" : "UNLOCK";
-            document.getElementById('btn-store-shotgun').disabled = weaponsData[3].unlocked;
-            document.getElementById('desc-shotgun').textContent = `Status: ${weaponsData[3].unlocked ? 'Unlocked' : 'Locked'} | Spread: ${weaponsData[3].spread}`;
-
-            document.getElementById('btn-store-sniper').textContent = weaponsData[4].unlocked ? "BOUGHT" : "UNLOCK";
-            document.getElementById('btn-store-sniper').disabled = weaponsData[4].unlocked;
-            document.getElementById('desc-sniper').textContent = `Status: ${weaponsData[4].unlocked ? 'Unlocked' : 'Locked'} | Dmg: ${weaponsData[4].damage}`;
-
-            document.getElementById('desc-rate').textContent = `Active Weapon Fire Rate Level ${player.rateLevel}`;
-            document.getElementById('desc-hp').textContent = `Current Max HP: ${player.maxHp} HP (+30 HP)`;
-            document.getElementById('desc-speed').textContent = `Movement Speed Level ${player.speedLevel}/4 (+1 Speed)`;
-            document.getElementById('btn-store-speed').disabled = player.speedLevel >= 4;
-            document.getElementById('desc-ammo').textContent = `Current Max Ammo: ${activeWeapon.maxAmmo} (+10 Ammo)`;
-        }
-
-        function buyItem(type) {
-            if (type === 'smg') weaponsData[2].unlocked = true;
-            if (type === 'shotgun') weaponsData[3].unlocked = true;
-            if (type === 'sniper') weaponsData[4].unlocked = true;
-            
-            if (type === 'rate') {
-                player.rateLevel++;
-                Object.keys(weaponsData).forEach(k => {
-                    weaponsData[k].fireRate = Math.max(2, weaponsData[k].fireRate - 2);
-                });
-                activeWeapon.fireRate = weaponsData[currentWeaponKey].fireRate;
-            }
-            if (type === 'hp') {
-                player.maxHp += 30;
-                player.hp = player.maxHp;
-            }
-            if (type === 'speed' && player.speedLevel < 4) {
-                player.speed += 1;
-                player.speedLevel++;
-            }
-            if (type === 'ammo') {
-                Object.keys(weaponsData).forEach(k => {
-                    weaponsData[k].maxAmmo += 10;
-                    weaponsData[k].ammo = weaponsData[k].maxAmmo;
-                });
-                activeWeapon.maxAmmo += 10;
-                activeWeapon.ammo = activeWeapon.maxAmmo;
-                updateHUD();
-            }
-
-            saveGameData();
-            updateStoreUI();
-        }
-
-        window.addEventListener('keydown', (e) => {
-            keys[e.key.toLowerCase()] = true;
-            if (e.key.toLowerCase() === 'r' && !player.isReloading && isGameRunning) {
-                reloadWeapon();
-            }
-            if (e.key.toLowerCase() === 'b' && (isGameRunning || !document.getElementById('store-modal').classList.contains('hidden'))) {
-                if (isGameRunning) openStore(true);
-                else closeStore();
-            }
-            if (['1', '2', '3', '4'].includes(e.key) && isGameRunning && !player.isReloading) {
-                let key = parseInt(e.key);
-                if (weaponsData[key].unlocked) {
-                    currentWeaponKey = key;
-                    activeWeapon = { ...weaponsData[key] };
-                    updateStoreUI();
-                    updateHUD();
-                }
-            }
-        });
-
-        window.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
-
-        canvas.addEventListener('mousemove', (e) => {
-            const rect = canvas.getBoundingClientRect();
-            mouseX = e.clientX - rect.left;
-            mouseY = e.clientY - rect.top;
-        });
-
-        canvas.addEventListener('mousedown', (e) => { if (e.button === 0) isMouseDown = true; });
-        window.addEventListener('mouseup', (e) => { if (e.button === 0) isMouseDown = false; });
-
-        function reloadWeapon() {
-            player.isReloading = true;
-            playSound('reload');
-            setTimeout(() => {
-                if (isGameRunning) {
-                    activeWeapon.ammo = activeWeapon.maxAmmo;
-                    player.isReloading = false;
-                    updateHUD();
-                }
-            }, activeWeapon.reloadTime);
-        }
-
-        function spawnEnemy() {
-            if (!isGameRunning) return;
-            let edge = Math.floor(Math.random() * 4);
-            let ex, ey;
-            if (edge === 0) { ex = Math.random() * canvas.width; ey = -25; }
-            else if (edge === 1) { ex = canvas.width + 25; ey = Math.random() * canvas.height; }
-            else if (edge === 2) { ex = Math.random() * canvas.width; ey = canvas.height + 25; }
-            else { ex = -25; ey = Math.random() * canvas.height; }
-
-            let speedMult = gameSettings.difficulty === 'hard' ? 1.4 : (gameSettings.difficulty === 'easy' ? 0.75 : 1.0);
-            let isBoss = Math.random() < 0.15;
-
-            enemies.push({
-                x: ex, y: ey,
-                radius: isBoss ? 24 : 14,
-                speed: (isBoss ? 1.2 : 1.9) * speedMult,
-                hp: isBoss ? 6 : 2, maxHp: isBoss ? 6 : 2,
-                isBoss: isBoss, shootCooldown: Math.random() * 60 + 40
-            });
-        }
-
-        function spawnItem() {
-            if (!isGameRunning) return;
-            let type = Math.random() < 0.5 ? 'medkit' : 'ammo';
-            items.push({
-                x: Math.random() * (canvas.width - 60) + 30,
-                y: Math.random() * (canvas.height - 60) + 30,
-                radius: 10, type: type
-            });
-        }
-
-        setInterval(spawnEnemy, 1000);
-        setInterval(spawnItem, 12000);
-
-        function resetGameVars() {
-            player.hp = player.maxHp;
-            player.isReloading = false;
-            score = 0;
-            bullets = []; enemyBullets = []; enemies = []; items = []; explosions = [];
-            currentWeaponKey = 1;
-            activeWeapon = { ...weaponsData[1] };
-            updateHUD();
-        }
-
-        function updateHUD() {
-            document.getElementById('hud-weapon').textContent = activeWeapon.name;
-            document.getElementById('max-ammo').textContent = activeWeapon.maxAmmo;
-        }
-
-        function createExplosion(x, y, isBoss) {
-            let count = isBoss ? 18 : 8;
-            for (let i = 0; i < count; i++) {
-                let angle = Math.random() * Math.PI * 2;
-                let speed = Math.random() * 4 + 1;
-                explosions.push({
-                    x: x, y: y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    radius: Math.random() * 3 + 2,
-                    alpha: 1.0,
-                    color: isBoss ? '#9d4edd' : '#ff4500'
-                });
-            }
-        }
-
-        function update() {
-            if (!isGameRunning) return;
-
-            if (keys['w'] && player.y > player.radius) player.y -= player.speed;
-            if (keys['s'] && player.y < canvas.height - player.radius) player.y += player.speed;
-            if (keys['a'] && player.x > player.radius) player.x -= player.speed;
-            if (keys['d'] && player.x < canvas.width - player.radius) player.x += player.speed;
-
-            player.angle = Math.atan2(mouseY - player.y, mouseX - player.x);
-            if (shootCooldownTimer > 0) shootCooldownTimer--;
-
-            if (isMouseDown && !player.isReloading && shootCooldownTimer === 0) {
-                if (activeWeapon.ammo > 0) {
-                    activeWeapon.ammo--;
-                    shootCooldownTimer = activeWeapon.fireRate;
-                    playSound(`shoot_${activeWeapon.name}`);
-
-                    if (activeWeapon.name === "Shotgun") {
-                        for (let p = 0; p < activeWeapon.pellets; p++) {
-                            let spreadAngle = player.angle + (Math.random() - 0.5) * activeWeapon.spread;
-                            bullets.push({
-                                x: player.x, y: player.y,
-                                prevX: player.x, prevY: player.y,
-                                vx: Math.cos(spreadAngle) * activeWeapon.speed,
-                                vy: Math.sin(spreadAngle) * activeWeapon.speed,
-                                radius: 3, damage: activeWeapon.damage, pierce: false
-                            });
-                        }
-                    } else {
-                        let spreadAngle = player.angle + (Math.random() - 0.5) * activeWeapon.spread;
-                        bullets.push({
-                            x: player.x, y: player.y,
-                            prevX: player.x, prevY: player.y,
-                            vx: Math.cos(spreadAngle) * activeWeapon.speed,
-                            vy: Math.sin(spreadAngle) * activeWeapon.speed,
-                            radius: activeWeapon.name === "Sniper" ? 5 : 4,
-                            damage: activeWeapon.damage, pierce: activeWeapon.pierce || false
-                        });
-                    }
-                } else {
-                    reloadWeapon();
-                }
-            }
-
-            for (let i = bullets.length - 1; i >= 0; i--) {
-                let b = bullets[i];
-                b.prevX = b.x; b.prevY = b.y;
-                b.x += b.vx; b.y += b.vy;
-                if (b.x < 0 || b.x > canvas.width || b.y < 0 || b.y > canvas.height) {
-                    bullets.splice(i, 1); continue;
-                }
-                for (let j = enemies.length - 1; j >= 0; j--) {
-                    let en = enemies[j];
-                    if (Math.hypot(b.x - en.x, b.y - en.y) < b.radius + en.radius) {
-                        en.hp -= b.damage;
-                        if (!b.pierce) bullets.splice(i, 1);
-                        if (en.hp <= 0) {
-                            createExplosion(en.x, en.y, en.isBoss);
-                            enemies.splice(j, 1);
-                            score += en.isBoss ? 300 : 100;
-                            playSound('hit');
-                        }
-                        break;
-                    }
-                }
-            }
-
-            for (let i = explosions.length - 1; i >= 0; i--) {
-                let ex = explosions[i];
-                ex.x += ex.vx; ex.y += ex.vy;
-                ex.alpha -= 0.03;
-                if (ex.alpha <= 0) explosions.splice(i, 1);
-            }
-
-            for (let i = items.length - 1; i >= 0; i--) {
-                let item = items[i];
-                if (Math.hypot(player.x - item.x, player.y - item.y) < player.radius + item.radius) {
-                    if (item.type === 'medkit') player.hp = Math.min(player.maxHp, player.hp + 30);
-                    else if (item.type === 'ammo') activeWeapon.ammo = activeWeapon.maxAmmo;
-                    items.splice(i, 1);
-                }
-            }
-
-            for (let i = enemies.length - 1; i >= 0; i--) {
-                let en = enemies[i];
-                let angle = Math.atan2(player.y - en.y, player.x - en.x);
-                en.x += Math.cos(angle) * en.speed;
-                en.y += Math.sin(angle) * en.speed;
-
-                if (Math.hypot(player.x - en.x, player.y - en.y) < player.radius + en.radius) {
-                    player.hp -= (en.isBoss ? 1.5 : 0.6);
-                    checkGameOver();
-                }
-            }
-
-            document.getElementById('score').textContent = score;
-            document.getElementById('hp').textContent = Math.ceil(player.hp);
-            document.getElementById('ammo').textContent = player.isReloading ? "RELOAD" : activeWeapon.ammo;
-        }
-
-        function checkGameOver() {
-            if (player.hp <= 0) {
-                player.hp = 0; isGameRunning = false;
-                if (score > highscore) {
-                    highscore = score;
-                    localStorage.setItem('survival_arena_highscore', highscore);
-                }
-                document.getElementById('final-name').textContent = player.name;
-                document.getElementById('final-score').textContent = score;
-                document.getElementById('final-highscore').textContent = highscore;
-
-                document.getElementById('game-hud').classList.add('hidden');
-                document.getElementById('game-instructions').classList.add('hidden');
-                canvas.classList.add('hidden');
-                document.getElementById('game-over-screen').classList.remove('hidden');
-            }
-        }
-
-        function draw() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if (!isGameRunning) return;
-
-            items.forEach(item => {
-                ctx.fillStyle = item.type === 'medkit' ? '#00ff87' : '#00f0ff';
-                ctx.beginPath();
-                ctx.arc(item.x, item.y, item.radius, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            bullets.forEach(b => {
-                ctx.strokeStyle = '#00f0ff';
-                ctx.lineWidth = b.radius;
-                ctx.beginPath();
-                ctx.moveTo(b.prevX, b.prevY);
-                ctx.lineTo(b.x, b.y);
-                ctx.stroke();
-
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath(); ctx.arc(b.x, b.y, b.radius * 0.7, 0, Math.PI * 2); ctx.fill();
-            });
-
-            explosions.forEach(ex => {
-                ctx.fillStyle = ex.color;
-                ctx.globalAlpha = ex.alpha;
-                ctx.beginPath();
-                ctx.arc(ex.x, ex.y, ex.radius, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.globalAlpha = 1.0;
-            });
-
-            ctx.save();
-            ctx.translate(player.x, player.y);
-            ctx.rotate(player.angle);
-            ctx.fillStyle = '#00ff87';
-            ctx.beginPath();
-            ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, -3, 20, 6);
-            ctx.restore();
-
-            enemies.forEach(en => {
-                ctx.fillStyle = en.isBoss ? '#9d4edd' : '#ff4500';
-                ctx.beginPath(); ctx.arc(en.x, en.y, en.radius, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(en.x - 12, en.y - en.radius - 8, 24 * (en.hp / en.maxHp), 3);
-            });
-        }
-
-        function loop() {
-            update(); draw();
-            requestAnimationFrame(loop);
-        }
-
-        function restartGame() {
-            document.getElementById('game-over-screen').classList.add('hidden');
-            document.getElementById('game-hud').classList.remove('hidden');
-            document.getElementById('game-instructions').classList.remove('hidden');
-            canvas.classList.remove('hidden');
-            resetGameVars();
-            isGameRunning = true;
-        }
-
-        loop();
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>
