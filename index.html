@@ -132,9 +132,6 @@
             transform: translateX(10px);
             box-shadow: 0 0 20px rgba(0,255,135,0.3);
         }
-        .menu-btn-fps:active {
-            transform: scale(0.97) translateX(10px);
-        }
         .menu-btn-fps.primary {
             background: linear-gradient(135deg, #00ff87 0%, #00b4d8 100%);
             color: #070d19;
@@ -149,6 +146,7 @@
             transform: scale(1.03);
         }
 
+        /* Kotak Globe 3D */
         .character-preview-container {
             background: rgba(11, 19, 32, 0.7);
             border: 2px solid #1b263b;
@@ -380,10 +378,10 @@
                 <button class="menu-btn-fps" id="about-btn">ℹ INTEL / MANUAL <span>➔</span></button>
             </div>
 
-            <!-- Interactive Character Preview Canvas -->
+            <!-- Globe 3D Interaktif Preview -->
             <div class="character-preview-container" id="char-preview-box">
                 <canvas id="charCanvas" width="220" height="240"></canvas>
-                <p>INTERACTIVE OPERATOR 3D [DRAG TO ROTATE]</p>
+                <p>TACTICAL GLOBE 3D [DRAG TO ROTATE]</p>
             </div>
         </div>
 
@@ -496,44 +494,113 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
 
-        // Character Preview 3D
+        // Render Globe 3D Interaktif di Menu Utama
         const charCanvas = document.getElementById('charCanvas');
         const charCtx = charCanvas.getContext('2d');
-        let charAngle = 0, isDraggingChar = false, lastMouseX = 0;
+        let globeRotationX = 0.5, globeRotationY = 0, isDraggingGlobe = false, lastMouseX = 0, lastMouseY = 0;
 
         const charBox = document.getElementById('char-preview-box');
-        charBox.addEventListener('mousedown', (e) => { isDraggingChar = true; lastMouseX = e.clientX; });
-        window.addEventListener('mousemove', (e) => {
-            if (!isDraggingChar) return;
-            charAngle += (e.clientX - lastMouseX) * 0.02;
-            lastMouseX = e.clientX;
+        charBox.addEventListener('mousedown', (e) => { 
+            isDraggingGlobe = true; 
+            lastMouseX = e.clientX; 
+            lastMouseY = e.clientY; 
         });
-        window.addEventListener('mouseup', () => isDraggingChar = false);
+        window.addEventListener('mousemove', (e) => {
+            if (!isDraggingGlobe) return;
+            globeRotationY += (e.clientX - lastMouseX) * 0.015;
+            globeRotationX -= (e.clientY - lastMouseY) * 0.015;
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+        });
+        window.addEventListener('mouseup', () => isDraggingGlobe = false);
 
-        function drawCharacterPreview() {
+        // Fungsi Proyeksi & Render Globe 3D Wireframe
+        function drawGlobe3D() {
             charCtx.clearRect(0, 0, charCanvas.width, charCanvas.height);
             charCtx.save();
-            charCtx.translate(charCanvas.width / 2, charCanvas.height / 2 + 10);
-            charCtx.rotate(charAngle);
-            if (!isDraggingChar) charAngle += 0.015;
+            charCtx.translate(charCanvas.width / 2, charCanvas.height / 2);
 
-            charCtx.fillStyle = '#00ff87';
+            if (!isDraggingGlobe) {
+                globeRotationY += 0.01; // Rotasi otomatis jika tidak disentuh
+            }
+
+            const radius = 80;
+            const latLines = 8;
+            const lonLines = 12;
+
+            // Gambar Garis Lintang (Latitude)
+            for (let i = 1; i < latLines; i++) {
+                let lat = Math.PI * (-0.5 + i / latLines);
+                let ringRadius = radius * Math.cos(lat);
+                let ringY = radius * Math.sin(lat);
+
+                charCtx.beginPath();
+                let points = 30;
+                for (let j = 0; j <= points; j++) {
+                    let lon = (j / points) * Math.PI * 2 + globeRotationY;
+                    let x = ringRadius * Math.sin(lon);
+                    let z = ringRadius * Math.cos(lon);
+
+                    // Rotasi Sumbu X
+                    let y = ringY * Math.cos(globeRotationX) - z * Math.sin(globeRotationX);
+                    let finalZ = ringY * Math.sin(globeRotationX) + z * Math.cos(globeRotationX);
+
+                    if (finalZ > -radius) { // Cek kedalaman (z-index)
+                        let alpha = (finalZ + radius) / (radius * 2);
+                        charCtx.strokeStyle = `rgba(0, 255, 135, ${Math.max(0.1, alpha)})`;
+                        charCtx.lineWidth = 1;
+
+                        let px = x;
+                        let py = y;
+                        if (j === 0) charCtx.moveTo(px, py);
+                        else charCtx.lineTo(px, py);
+                    }
+                }
+                charCtx.stroke();
+            }
+
+            // Gambar Garis Bujur (Longitude)
+            for (let i = 0; i < lonLines; i++) {
+                let lonOffset = (i / lonLines) * Math.PI * 2 + globeRotationY;
+
+                charCtx.beginPath();
+                let points = 30;
+                for (let j = 0; j <= points; j++) {
+                    let lat = Math.PI * (-0.5 + j / points);
+                    let x = radius * Math.cos(lat) * Math.sin(lonOffset);
+                    let z = radius * Math.cos(lat) * Math.cos(lonOffset);
+                    let ringY = radius * Math.sin(lat);
+
+                    let y = ringY * Math.cos(globeRotationX) - z * Math.sin(globeRotationX);
+                    let finalZ = ringY * Math.sin(globeRotationX) + z * Math.cos(globeRotationX);
+
+                    if (finalZ > -radius) {
+                        let alpha = (finalZ + radius) / (radius * 2);
+                        charCtx.strokeStyle = `rgba(0, 240, 255, ${Math.max(0.1, alpha)})`;
+                        charCtx.lineWidth = 1;
+
+                        let px = x;
+                        let py = y;
+                        if (j === 0) charCtx.moveTo(px, py);
+                        else charCtx.lineTo(px, py);
+                    }
+                }
+                charCtx.stroke();
+            }
+
+            // Lingkaran luar bola globe
+            charCtx.strokeStyle = '#00ff87';
+            charCtx.lineWidth = 2;
             charCtx.beginPath();
-            charCtx.arc(0, 0, 32, 0, Math.PI * 2);
-            charCtx.fill();
-
-            charCtx.fillStyle = '#070d19';
-            charCtx.fillRect(-18, -12, 36, 10);
-
-            charCtx.fillStyle = '#00f0ff';
-            charCtx.fillRect(15, -4, 30, 8);
+            charCtx.arc(0, 0, radius, 0, Math.PI * 2);
+            charCtx.stroke();
 
             charCtx.restore();
-            requestAnimationFrame(drawCharacterPreview);
+            requestAnimationFrame(drawGlobe3D);
         }
-        drawCharacterPreview();
+        drawGlobe3D();
 
-        // Web Audio API Synthesizer (Unique sound per weapon type)
+        // Web Audio API Synthesizer
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         function playSound(type) {
             if (!audioCtx) return;
@@ -544,34 +611,13 @@
             gain.connect(audioCtx.destination);
             let now = audioCtx.currentTime;
 
-            if (type === 'shoot_Pistol') {
+            if (type.includes('shoot')) {
                 osc.type = 'sawtooth';
                 osc.frequency.setValueAtTime(320, now);
                 osc.frequency.exponentialRampToValueAtTime(50, now + 0.1);
                 gain.gain.setValueAtTime(0.2, now);
                 gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
                 osc.start(now); osc.stop(now + 0.1);
-            } else if (type === 'shoot_SMG') {
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(450, now);
-                osc.frequency.exponentialRampToValueAtTime(100, now + 0.06);
-                gain.gain.setValueAtTime(0.15, now);
-                gain.gain.linearRampToValueAtTime(0.01, now + 0.06);
-                osc.start(now); osc.stop(now + 0.06);
-            } else if (type === 'shoot_Shotgun') {
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(180, now);
-                osc.frequency.exponentialRampToValueAtTime(30, now + 0.2);
-                gain.gain.setValueAtTime(0.35, now);
-                gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
-                osc.start(now); osc.stop(now + 0.2);
-            } else if (type === 'shoot_Sniper') {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(600, now);
-                osc.frequency.exponentialRampToValueAtTime(20, now + 0.3);
-                gain.gain.setValueAtTime(0.4, now);
-                gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
-                osc.start(now); osc.stop(now + 0.3);
             } else if (type === 'reload') {
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(600, now);
@@ -589,7 +635,7 @@
             }
         }
 
-        // Weapon & Player Data with localStorage persistence
+        // Weapon & Player Data
         let weaponsData = {
             1: { name: "Pistol", damage: 1, fireRate: 15, ammo: 15, maxAmmo: 15, reloadTime: 1000, speed: 10, spread: 0, unlocked: true },
             2: { name: "SMG", damage: 0.6, fireRate: 5, ammo: 35, maxAmmo: 35, reloadTime: 1200, speed: 12, spread: 0.1, unlocked: false },
@@ -664,14 +710,8 @@
             if (savedHS) highscore = parseInt(savedHS);
             document.getElementById('menu-highscore').textContent = highscore;
 
-            let savedName = localStorage.getItem('survival_arena_operator');
-            if (!savedName && player.name === "Operator") {
-                savedName = prompt("Enter your Operator Name:") || "Operator";
-                player.name = savedName;
-                localStorage.setItem('survival_arena_operator', savedName);
-            } else if (savedName) {
-                player.name = savedName;
-            }
+            let savedName = localStorage.getItem('survival_arena_operator') || "Operator";
+            player.name = savedName;
             updateProfileUI();
 
             document.getElementById('start-btn').addEventListener('click', startGame);
@@ -757,11 +797,10 @@
             document.getElementById('btn-store-sniper').disabled = weaponsData[4].unlocked;
             document.getElementById('desc-sniper').textContent = `Status: ${weaponsData[4].unlocked ? 'Unlocked' : 'Locked'} | Dmg: ${weaponsData[4].damage}`;
 
-            document.getElementById('desc-rate').textContent = `Active Weapon Rate Level ${player.rateLevel} (Fire Delay Reduced)`;
-            document.getElementById('desc-hp').textContent = `Current Max HP: ${player.maxHp} (+30 HP)`;
-            document.getElementById('desc-speed').textContent = `Level ${player.speedLevel}/4 (+1 Speed)`;
+            document.getElementById('desc-rate').textContent = `Active Weapon Fire Rate Level ${player.rateLevel}`;
+            document.getElementById('desc-hp').textContent = `Current Max HP: ${player.maxHp} HP (+30 HP)`;
+            document.getElementById('desc-speed').textContent = `Movement Speed Level ${player.speedLevel}/4 (+1 Speed)`;
             document.getElementById('btn-store-speed').disabled = player.speedLevel >= 4;
-
             document.getElementById('desc-ammo').textContent = `Current Max Ammo: ${activeWeapon.maxAmmo} (+10 Ammo)`;
         }
 
@@ -769,6 +808,7 @@
             if (type === 'smg') weaponsData[2].unlocked = true;
             if (type === 'shotgun') weaponsData[3].unlocked = true;
             if (type === 'sniper') weaponsData[4].unlocked = true;
+            
             if (type === 'rate') {
                 player.rateLevel++;
                 Object.keys(weaponsData).forEach(k => {
@@ -789,9 +829,11 @@
                     weaponsData[k].maxAmmo += 10;
                     weaponsData[k].ammo = weaponsData[k].maxAmmo;
                 });
+                activeWeapon.maxAmmo += 10;
                 activeWeapon.ammo = activeWeapon.maxAmmo;
                 updateHUD();
             }
+
             saveGameData();
             updateStoreUI();
         }
@@ -810,6 +852,7 @@
                 if (weaponsData[key].unlocked) {
                     currentWeaponKey = key;
                     activeWeapon = { ...weaponsData[key] };
+                    updateStoreUI();
                     updateHUD();
                 }
             }
@@ -947,7 +990,6 @@
                 }
             }
 
-            // Update Bullets with Trail Data
             for (let i = bullets.length - 1; i >= 0; i--) {
                 let b = bullets[i];
                 b.prevX = b.x; b.prevY = b.y;
@@ -971,23 +1013,11 @@
                 }
             }
 
-            // Update Explosions particles
             for (let i = explosions.length - 1; i >= 0; i--) {
                 let ex = explosions[i];
                 ex.x += ex.vx; ex.y += ex.vy;
                 ex.alpha -= 0.03;
                 if (ex.alpha <= 0) explosions.splice(i, 1);
-            }
-
-            for (let i = enemyBullets.length - 1; i >= 0; i--) {
-                let eb = enemyBullets[i];
-                eb.x += eb.vx; eb.y += eb.vy;
-                if (eb.x < 0 || eb.x > canvas.width || eb.y < 0 || eb.y > canvas.height) {
-                    enemyBullets.splice(i, 1); continue;
-                }
-                if (Math.hypot(player.x - eb.x, player.y - eb.y) < player.radius + eb.radius) {
-                    player.hp -= 15; enemyBullets.splice(i, 1); checkGameOver();
-                }
             }
 
             for (let i = items.length - 1; i >= 0; i--) {
@@ -1005,17 +1035,8 @@
                 en.x += Math.cos(angle) * en.speed;
                 en.y += Math.sin(angle) * en.speed;
 
-                if (gameSettings.difficulty === 'hard') {
-                    en.shootCooldown--;
-                    if (en.shootCooldown <= 0) {
-                        en.shootCooldown = Math.random() * 80 + 50;
-                        enemyBullets.push({ x: en.x, y: en.y, vx: Math.cos(angle) * 5, vy: Math.sin(angle) * 5, radius: 4 });
-                    }
-                }
-
                 if (Math.hypot(player.x - en.x, player.y - en.y) < player.radius + en.radius) {
-                    let dmgMult = gameSettings.difficulty === 'hard' ? 1.4 : (gameSettings.difficulty === 'easy' ? 0.6 : 1.0);
-                    player.hp -= (en.isBoss ? 1.5 : 0.6) * dmgMult;
+                    player.hp -= (en.isBoss ? 1.5 : 0.6);
                     checkGameOver();
                 }
             }
@@ -1054,7 +1075,6 @@
                 ctx.fill();
             });
 
-            // Draw Bullets with Laser Trails
             bullets.forEach(b => {
                 ctx.strokeStyle = '#00f0ff';
                 ctx.lineWidth = b.radius;
@@ -1067,7 +1087,6 @@
                 ctx.beginPath(); ctx.arc(b.x, b.y, b.radius * 0.7, 0, Math.PI * 2); ctx.fill();
             });
 
-            // Draw Explosion Particles
             explosions.forEach(ex => {
                 ctx.fillStyle = ex.color;
                 ctx.globalAlpha = ex.alpha;
@@ -1087,11 +1106,6 @@
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, -3, 20, 6);
             ctx.restore();
-
-            ctx.fillStyle = '#ff4500';
-            enemyBullets.forEach(eb => {
-                ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.radius, 0, Math.PI * 2); ctx.fill();
-            });
 
             enemies.forEach(en => {
                 ctx.fillStyle = en.isBoss ? '#9d4edd' : '#ff4500';
