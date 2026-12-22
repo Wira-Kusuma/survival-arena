@@ -44,7 +44,7 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 30px 52px;
+    padding: 28px 48px;
     z-index: 30;
 }
 
@@ -99,7 +99,7 @@ body {
 }
 
 .game-title-group h1 {
-    font-size: 3.05rem;
+    font-size: 3rem;
     color: #00ff87;
     text-shadow: 0 0 25px rgba(0, 255, 135, 0.5);
     letter-spacing: 3px;
@@ -108,7 +108,7 @@ body {
 
 .game-title-group p {
     color: #00f0ff;
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     letter-spacing: 5px;
     margin-top: 6px;
 }
@@ -153,14 +153,14 @@ body {
 
 .menu-body-grid {
     display: grid;
-    grid-template-columns: 320px 1fr 250px;
+    grid-template-columns: 315px 1fr 245px;
     align-items: center;
-    gap: 28px;
+    gap: 26px;
     flex: 1;
-    padding: 14px 0;
+    padding: 10px 0;
 }
 
-.menu-center { display: flex; flex-direction: column; gap: 10px; }
+.menu-center { display: flex; flex-direction: column; gap: 9px; }
 
 .diff-bar {
     background: rgba(11, 19, 32, 0.88);
@@ -198,8 +198,8 @@ body {
     background: linear-gradient(135deg, #1b263b 0%, #111e2f 100%);
     color: #ffffff;
     border: 2px solid #283854;
-    padding: 12px 20px;
-    font-size: 0.96rem;
+    padding: 11px 18px;
+    font-size: 0.94rem;
     font-weight: 700;
     letter-spacing: 1px;
     border-radius: 8px;
@@ -221,7 +221,7 @@ body {
     color: #070d19;
     border: none;
     justify-content: center;
-    font-size: 1.06rem;
+    font-size: 1.04rem;
 }
 
 .menu-btn-fps.primary:hover {
@@ -230,12 +230,12 @@ body {
     box-shadow: 0 0 25px rgba(0, 255, 135, 0.55);
 }
 
-/* --- 3D LOBBY STAGE --- */
+/* --- 3D LOBBY STAGE & EMOTE BAR --- */
 .character-preview-container {
     background: radial-gradient(circle at center, rgba(0, 240, 255, 0.14), rgba(11, 19, 32, 0.9) 75%);
     border: 2px solid #1b263b;
     border-radius: 16px;
-    padding: 16px;
+    padding: 14px;
     text-align: center;
     cursor: grab;
     display: flex;
@@ -243,7 +243,7 @@ body {
     align-items: center;
     justify-content: center;
     height: 100%;
-    max-height: 430px;
+    max-height: 440px;
 }
 
 .character-preview-container:active { cursor: grabbing; }
@@ -252,19 +252,46 @@ body {
     background: rgba(0, 240, 255, 0.14);
     border: 1px solid rgba(0, 240, 255, 0.45);
     color: #00f0ff;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 700;
     letter-spacing: 1.5px;
     padding: 4px 12px;
     border-radius: 999px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
+}
+
+.lobby-emote-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 4px;
+}
+
+.emote-pill {
+    background: rgba(17, 30, 47, 0.95);
+    border: 1px solid #283854;
+    color: #e2e8f0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.emote-pill:hover, .emote-pill.active {
+    border-color: #00ff87;
+    color: #00ff87;
+    background: rgba(0, 255, 135, 0.14);
+    transform: translateY(-1px);
 }
 
 .character-preview-container p {
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     color: #00f0ff;
-    margin-top: 6px;
-    letter-spacing: 1.2px;
+    margin-top: 8px;
+    letter-spacing: 1.1px;
 }
 
 .lobby-side-panel {
@@ -298,7 +325,7 @@ body {
 .menu-bottom {
     display: flex;
     justify-content: space-between;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     color: #64748b;
 }
 
@@ -462,6 +489,37 @@ body {
     border-radius: 999px;
     font-size: 0.82rem;
     pointer-events: none;
+}
+
+.emote-wheel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 20;
+    background: rgba(11, 19, 32, 0.94);
+    border: 2px solid #00ff87;
+    border-radius: 16px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    box-shadow: 0 0 30px rgba(0, 255, 135, 0.25);
+}
+
+.emote-chip {
+    background: #162438;
+    border: 1px solid #283854;
+    color: #ffffff;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.emote-chip:hover {
+    border-color: #00f0ff;
+    color: #00f0ff;
 }
 
 .weapon-slots {

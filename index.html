@@ -37,7 +37,7 @@
         <div class="menu-top">
             <div class="game-title-group">
                 <h1>SURVIVAL ARENA</h1>
-                <p>3D TACTICAL COMBAT OPS</p>
+                <p>3D TACTICAL CITY OPS</p>
             </div>
             <div class="player-profile-card">
                 <div class="profile-avatar" id="profile-initial">O</div>
@@ -70,9 +70,15 @@
 
             <!-- Center 3D Low-Poly Operator Stage -->
             <div class="character-preview-container" id="char-preview-box">
-                <div class="stage-badge">LOW-POLY OPERATOR 3D</div>
-                <canvas id="charCanvas" width="340" height="320"></canvas>
-                <p id="preview-caption">DRAG TO ROTATE &bull; SYNCED WITH ARENA LOADOUT</p>
+                <div class="stage-badge">INTERACTIVE OPERATOR 3D</div>
+                <canvas id="charCanvas" width="340" height="290"></canvas>
+                <div class="lobby-emote-bar" id="lobby-emote-bar">
+                    <button type="button" class="emote-pill" data-emote="wave">👋 Wave</button>
+                    <button type="button" class="emote-pill" data-emote="salute">🫡 Salute</button>
+                    <button type="button" class="emote-pill" data-emote="dance">🕺 Dance</button>
+                    <button type="button" class="emote-pill" data-emote="flex">💪 Flex</button>
+                </div>
+                <p id="preview-caption">DRAG TO ROTATE &bull; CLICK MODEL OR EMOTE BUTTONS</p>
             </div>
 
             <div class="lobby-side-panel">
@@ -87,7 +93,7 @@
         </div>
 
         <div class="menu-bottom">
-            <div>Engine: Three.js 3D TPS + Web Audio API + LocalStorage</div>
+            <div>Engine: Three.js 3D Urban Arena + Emote Rig + LocalStorage</div>
             <div>Status: Offline 3D Build (Infinite Credits)</div>
         </div>
     </div>
@@ -180,9 +186,10 @@
             <h2 class="text-cyan mb-md">OPERATIONAL MANUAL (3D TPS)</h2>
             <p class="manual-text">
                 <b>Click Arena</b>: Lock Mouse (360° Aim)<br>
-                <b>WASD</b>: Move &bull; <b>Space</b>: Jump<br>
+                <b>WASD</b>: Move &bull; <b>Space</b>: Jump / Parkour<br>
                 <b>Shift</b>: Tactical Dash<br>
                 <b>Left Click</b>: Fire &bull; <b>Right Click</b>: ADS Zoom<br>
+                <b>T / F1–F4</b>: Emotes (Wave, Salute, Dance, Flex)<br>
                 <b>R</b>: Reload &bull; <b>1-4</b>: Weapons &bull; <b>B</b>: Store
             </p>
             <button class="store-btn w-full py-md mt-lg" id="close-about-btn">BACK</button>
@@ -219,9 +226,15 @@
 
     <div class="crosshair hidden" id="crosshair"></div>
     <div class="pointer-hint hidden" id="pointer-hint">Klik di dalam arena untuk mengaktifkan Pointer Lock (360° Aim)</div>
+    <div class="emote-wheel hidden" id="emote-wheel">
+        <button type="button" class="emote-chip" data-emote="wave">[F1] 👋 Wave</button>
+        <button type="button" class="emote-chip" data-emote="salute">[F2] 🫡 Salute</button>
+        <button type="button" class="emote-chip" data-emote="dance">[F3] 🕺 Dance</button>
+        <button type="button" class="emote-chip" data-emote="flex">[F4] 💪 Flex</button>
+    </div>
     <div class="weapon-slots hidden" id="weapon-slots"></div>
     <div class="instructions hidden" id="game-instructions">
-        <b>WASD</b>: Move | <b>Space</b>: Jump | <b>Shift</b>: Dash | <b>LMB</b>: Shoot | <b>RMB</b>: ADS | <b>R</b>: Reload | <b>1-4</b>: Weapons | <b>B</b>: Store
+        <b>WASD</b>: Move | <b>Space</b>: Jump | <b>Shift</b>: Dash | <b>T</b>: Emote Wheel | <b>LMB</b>: Shoot | <b>RMB</b>: ADS | <b>1-4</b>: Weapons | <b>B</b>: Store
     </div>
 
     <div id="arena-container" class="hidden"></div>
